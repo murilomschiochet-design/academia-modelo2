@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Move Academia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --verde: #2D6A4F;
+      --verde-claro: #52B788;
+      --verde-bg: #E8F5EE;
+      --branco: #ffffff;
+      --cinza-bg: #F7F8F9;
+      --cinza-borda: #E8EAED;
+      --texto: #1a1a2e;
+      --texto-fraco: #6B7280;
+      --texto-medio: #374151;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--branco); color: var(--texto); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; height: 68px; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--cinza-borda); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.4rem; color: var(--verde); text-decoration: none; letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--verde-claro); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+    .nav-links a { color: var(--texto-medio); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--verde); }
+    .nav-cta { background: var(--verde) !important; color: #fff !important; padding: 10px 22px; border-radius: 50px; font-weight: 600 !important; font-size: 0.85rem !important; transition: background 0.2s, transform 0.15s !important; }
+    .nav-cta:hover { background: #235a41 !important; transform: translateY(-1px) !important; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--verde); }
+    .mobile-menu { display: none; flex-direction: column; position: fixed; top: 68px; left: 0; right: 0; background: var(--branco); border-bottom: 1px solid var(--cinza-borda); padding: 1.5rem 5%; gap: 0; z-index: 99; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: var(--texto-medio); text-decoration: none; font-size: 1rem; font-weight: 500; padding: 12px 0; border-bottom: 1px solid var(--cinza-borda); }
+    .mobile-menu a:last-child { border-bottom: none; }
+
+    /* HERO */
+    #hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 100px 5% 60px; gap: 4rem; background: var(--branco); }
+    .hero-content { max-width: 560px; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--verde-bg); color: var(--verde); font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 6px 14px; border-radius: 50px; margin-bottom: 1.5rem; }
+    .hero-badge::before { content: '✦'; font-size: 0.6rem; }
+    .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 5vw, 4.2rem); font-weight: 800; line-height: 1.1; color: var(--texto); margin-bottom: 1.2rem; letter-spacing: -1px; }
+    .hero-title em { font-style: italic; color: var(--verde); }
+    .hero-desc { font-size: 1rem; color: var(--texto-fraco); max-width: 460px; margin-bottom: 2.5rem; line-height: 1.8; font-weight: 400; }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--verde); color: #fff; padding: 14px 28px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; text-decoration: none; transition: background 0.2s, transform 0.15s; box-shadow: 0 4px 16px rgba(45,106,79,0.3); }
+    .btn-primary:hover { background: #235a41; transform: translateY(-2px); }
+    .btn-secondary { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--texto); padding: 14px 28px; border-radius: 50px; border: 1.5px solid var(--cinza-borda); font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: border-color 0.2s, color 0.2s; }
+    .btn-secondary:hover { border-color: var(--verde); color: var(--verde); }
+    .hero-social-proof { display: flex; align-items: center; gap: 1rem; }
+    .avatares { display: flex; }
+    .avatares img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--branco); margin-left: -10px; object-fit: cover; }
+    .avatares img:first-child { margin-left: 0; }
+    .proof-txt { font-size: 0.82rem; color: var(--texto-fraco); }
+    .proof-txt strong { color: var(--texto); display: block; font-size: 0.88rem; }
+    .hero-img-wrap { position: relative; height: 580px; }
+    .hero-img-main { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; display: block; }
+    .hero-img-placeholder { width: 100%; height: 100%; background: var(--verde-bg); border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--verde-claro); font-size: 0.85rem; }
+    .hero-card-float { position: absolute; bottom: 2rem; left: -2rem; background: var(--branco); border-radius: 16px; padding: 1rem 1.4rem; box-shadow: 0 8px 32px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 12px; min-width: 220px; }
+    .hero-card-icon { width: 44px; height: 44px; background: var(--verde-bg); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .hero-card-txt { font-size: 0.78rem; color: var(--texto-fraco); }
+    .hero-card-txt strong { font-size: 0.92rem; color: var(--texto); display: block; margin-bottom: 2px; }
+    .hero-stats-float { position: absolute; top: 2rem; right: -1.5rem; background: var(--verde); border-radius: 16px; padding: 1rem 1.4rem; color: #fff; text-align: center; box-shadow: 0 8px 24px rgba(45,106,79,0.35); }
+    .hero-stats-float .num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 800; line-height: 1; }
+    .hero-stats-float .lbl { font-size: 0.72rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* SECTIONS */
+    section { padding: 90px 5%; }
+    .section-badge { display: inline-block; background: var(--verde-bg); color: var(--verde); font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 12px; border-radius: 50px; margin-bottom: 0.8rem; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; color: var(--texto); line-height: 1.15; margin-bottom: 1rem; letter-spacing: -0.5px; }
+    .section-sub { color: var(--texto-fraco); max-width: 520px; margin-bottom: 3rem; font-size: 0.95rem; line-height: 1.8; }
+
+    /* SOBRE */
+    #sobre { background: var(--cinza-bg); }
+    .sobre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .sobre-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .sobre-img-item { border-radius: 16px; overflow: hidden; }
+    .sobre-img-item:first-child { grid-column: span 2; }
+    .sobre-img-item img { width: 100%; height: 200px; object-fit: cover; display: block; }
+    .sobre-img-item:first-child img { height: 260px; }
+    .sobre-texto p { color: var(--texto-fraco); margin-bottom: 1.2rem; font-size: 0.95rem; line-height: 1.9; }
+    .pilares { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+    .pilar { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem; background: var(--branco); border-radius: 12px; border: 1px solid var(--cinza-borda); }
+    .pilar-icon { width: 40px; height: 40px; background: var(--verde-bg); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .pilar-txt h5 { font-size: 0.9rem; font-weight: 700; color: var(--texto); margin-bottom: 2px; }
+    .pilar-txt p { font-size: 0.82rem; color: var(--texto-fraco); margin: 0; }
+
+    /* ESTRUTURA */
+    #estrutura { background: var(--branco); }
+    .estrutura-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .estrutura-card { border-radius: 16px; overflow: hidden; border: 1px solid var(--cinza-borda); transition: transform 0.2s, box-shadow 0.2s; background: var(--branco); }
+    .estrutura-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); }
+    .estrutura-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+    .estrutura-card-img-placeholder { width: 100%; height: 200px; background: var(--verde-bg); display: flex; align-items: center; justify-content: center; color: var(--verde-claro); font-size: 0.8rem; }
+    .estrutura-card-body { padding: 1.2rem 1.4rem 1.5rem; }
+    .estrutura-card-body h4 { font-size: 1rem; font-weight: 700; color: var(--texto); margin-bottom: 4px; }
+    .estrutura-card-body p { font-size: 0.82rem; color: var(--texto-fraco); }
+
+    /* PLANOS */
+    #planos { background: var(--cinza-bg); }
+    .planos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: start; }
+    .plano-card { background: var(--branco); border: 1.5px solid var(--cinza-borda); border-radius: 20px; padding: 2rem; position: relative; transition: transform 0.2s, box-shadow 0.2s; }
+    .plano-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+    .plano-card.destaque { border-color: var(--verde); background: var(--verde); color: #fff; }
+    .plano-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--verde-claro); color: #fff; font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 16px; border-radius: 50px; white-space: nowrap; }
+    .plano-nome { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--verde); margin-bottom: 0.5rem; }
+    .plano-card.destaque .plano-nome { color: rgba(255,255,255,0.7); }
+    .plano-preco { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 800; color: var(--texto); line-height: 1; margin-bottom: 0.2rem; }
+    .plano-card.destaque .plano-preco { color: #fff; }
+    .plano-preco span { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1rem; font-weight: 400; color: var(--texto-fraco); }
+    .plano-card.destaque .plano-preco span { color: rgba(255,255,255,0.6); }
+    .plano-desc { font-size: 0.82rem; color: var(--texto-fraco); margin-bottom: 1.5rem; }
+    .plano-card.destaque .plano-desc { color: rgba(255,255,255,0.65); }
+    .plano-lista { list-style: none; margin-bottom: 2rem; }
+    .plano-lista li { font-size: 0.88rem; color: var(--texto-medio); padding: 7px 0; border-bottom: 1px solid var(--cinza-borda); display: flex; align-items: center; gap: 8px; }
+    .plano-card.destaque .plano-lista li { color: rgba(255,255,255,0.85); border-bottom-color: rgba(255,255,255,0.15); }
+    .plano-lista li::before { content: '✓'; color: var(--verde-claro); font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+    .plano-card.destaque .plano-lista li::before { color: #fff; }
+    .btn-plano { display: block; text-align: center; padding: 13px; border-radius: 50px; font-weight: 700; font-size: 0.85rem; text-decoration: none; transition: all 0.2s; }
+    .btn-plano-outline { border: 1.5px solid var(--verde); color: var(--verde); }
+    .btn-plano-outline:hover { background: var(--verde-bg); }
+    .btn-plano-white { background: #fff; color: var(--verde); }
+    .btn-plano-white:hover { background: var(--verde-bg); }
+
+    /* HORÁRIOS */
+    #horarios { background: var(--branco); }
+    .horarios-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+    .horarios-tabela { border-radius: 16px; overflow: hidden; border: 1.5px solid var(--cinza-borda); }
+    .horarios-tabela table { width: 100%; border-collapse: collapse; }
+    .horarios-tabela th { background: var(--verde); padding: 14px 20px; text-align: left; font-size: 0.8rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; }
+    .horarios-tabela td { padding: 13px 20px; font-size: 0.88rem; color: var(--texto-medio); border-bottom: 1px solid var(--cinza-borda); }
+    .horarios-tabela tr:last-child td { border-bottom: none; }
+    .horarios-tabela tr:nth-child(even) td { background: var(--cinza-bg); }
+    .horarios-info { display: flex; flex-direction: column; gap: 1.2rem; }
+    .info-card { background: var(--cinza-bg); border: 1.5px solid var(--cinza-borda); border-radius: 16px; padding: 1.4rem; display: flex; gap: 1rem; align-items: flex-start; transition: border-color 0.2s; }
+    .info-card:hover { border-color: var(--verde-claro); }
+    .info-card-icon { width: 44px; height: 44px; background: var(--verde-bg); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    .info-card h4 { font-size: 0.88rem; font-weight: 700; color: var(--texto); margin-bottom: 3px; }
+    .info-card p { font-size: 0.83rem; color: var(--texto-fraco); }
+
+    /* LOCALIZAÇÃO */
+    #localizacao { background: var(--cinza-bg); }
+    .mapa-container { border-radius: 16px; overflow: hidden; height: 420px; border: 1.5px solid var(--cinza-borda); }
+    .mapa-container iframe { width: 100%; height: 100%; border: none; }
+
+    /* CONTATO */
+    #contato { background: var(--verde); }
+    #contato .section-badge { background: rgba(255,255,255,0.15); color: #fff; }
+    #contato .section-title { color: #fff; }
+    .contato-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .contato-txt p { color: rgba(255,255,255,0.75); margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.8; }
+    .contato-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-whatsapp { display: inline-flex; align-items: center; gap: 10px; background: #25D366; color: #fff; padding: 14px 28px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; text-decoration: none; transition: background 0.2s, transform 0.15s; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+    .btn-whatsapp:hover { background: #1ebe59; transform: translateY(-2px); }
+    .btn-branco { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.15); color: #fff; padding: 14px 28px; border-radius: 50px; font-weight: 600; font-size: 0.9rem; text-decoration: none; border: 1.5px solid rgba(255,255,255,0.3); transition: background 0.2s; }
+    .btn-branco:hover { background: rgba(255,255,255,0.25); }
+    .contato-features { display: flex; flex-direction: column; gap: 1rem; }
+    .contato-feature { display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.1); border-radius: 14px; padding: 1.2rem; }
+    .contato-feature-icon { width: 44px; height: 44px; background: rgba(255,255,255,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    .contato-feature h5 { font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .contato-feature p { font-size: 0.8rem; color: rgba(255,255,255,0.65); }
+
+    /* FOOTER */
+    footer { background: #1a3d2b; padding: 2rem 5%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.2rem; color: var(--verde-claro); }
+    .footer-txt { font-size: 0.8rem; color: rgba(255,255,255,0.4); }
+
+    /* WHATSAPP FIXO */
+    .whatsapp-fixo { position: fixed; bottom: 24px; right: 24px; z-index: 200; background: #25D366; color: #fff; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 20px rgba(37,211,102,0.45); transition: transform 0.2s; }
+    .whatsapp-fixo:hover { transform: scale(1.1); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      #hero { grid-template-columns: 1fr; min-height: auto; padding-top: 120px; }
+      .hero-img-wrap { height: 380px; }
+      .hero-stats-float { right: 1rem; }
+      .hero-card-float { left: 1rem; }
+      .contato-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .sobre-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .estrutura-grid { grid-template-columns: 1fr 1fr; }
+      .planos-grid { grid-template-columns: 1fr; max-width: 400px; }
+      .horarios-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .estrutura-grid { grid-template-columns: 1fr; }
+      footer { justify-content: center; text-align: center; }
+      .hero-card-float { display: none; }
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { animation: fadeUp 0.6s ease forwards; }
+    .fade-up-2 { animation: fadeUp 0.6s 0.12s ease both; }
+    .fade-up-3 { animation: fadeUp 0.6s 0.24s ease both; }
+    .fade-up-4 { animation: fadeUp 0.6s 0.36s ease both; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#hero" class="nav-logo">Move<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#estrutura">Estrutura</a></li>
+    <li><a href="#planos">Planos</a></li>
+    <li><a href="#horarios">Horários</a></li>
+    <li><a href="#localizacao">Localização</a></li>
+    <li><a href="#contato" class="nav-cta">Matricule-se</a></li>
+  </ul>
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#sobre" onclick="closeMenu()">Sobre</a>
+  <a href="#estrutura" onclick="closeMenu()">Estrutura</a>
+  <a href="#planos" onclick="closeMenu()">Planos</a>
+  <a href="#horarios" onclick="closeMenu()">Horários</a>
+  <a href="#localizacao" onclick="closeMenu()">Localização</a>
+  <a href="#contato" onclick="closeMenu()">Matricule-se</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge fade-up">Academia em Itapema · SC</div>
+    <h1 class="hero-title fade-up-2">Transforme seu<br><em>corpo e sua mente.</em></h1>
+    <p class="hero-desc fade-up-3">Musculação, funcional e bem-estar em um só lugar. Professores dedicados, estrutura completa e uma comunidade que te impulsiona todos os dias.</p>
+    <div class="hero-btns fade-up-4">
+      <a href="https://wa.me/5547988887777?text=Olá!%20Quero%20conhecer%20a%20Move%20Academia." class="btn-primary" target="_blank">💬 Falar no WhatsApp</a>
+      <a href="#planos" class="btn-secondary">Ver planos →</a>
+    </div>
+    <div class="hero-social-proof fade-up-4">
+      <div class="avatares">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face" alt="aluno" />
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" alt="aluno" />
+        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face" alt="aluno" />
+      </div>
+      <div class="proof-txt">
+        <strong>+400 alunos ativos</strong>
+        já transformaram sua rotina com a gente
+      </div>
+    </div>
+  </div>
+  <div class="hero-img-wrap">
+    <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&h=900&fit=crop" alt="Academia Move" class="hero-img-main" />
+    <div class="hero-card-float">
+      <div class="hero-card-icon">🏆</div>
+      <div class="hero-card-txt"><strong>Melhor academia de Itapema</strong>Avaliação 4.9 no Google</div>
+    </div>
+    <div class="hero-stats-float">
+      <div class="num">6+</div>
+      <div class="lbl">Anos no mercado</div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="sobre-grid">
+    <div class="sobre-imgs">
+      <div class="sobre-img-item">
+        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=400&fit=crop" alt="Musculação" />
+      </div>
+      <div class="sobre-img-item">
+        <img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=400&h=300&fit=crop" alt="Funcional" />
+      </div>
+      <div class="sobre-img-item">
+        <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=300&fit=crop" alt="Bem-estar" />
+      </div>
+    </div>
+    <div class="sobre-texto">
+      <span class="section-badge">Quem somos</span>
+      <h2 class="section-title">Uma academia feita para você evoluir</h2>
+      <p>Fundada em 2018 em Itapema, a Move nasceu com a missão de tornar o treinamento de qualidade acessível para todos. Não importa se você está começando do zero ou já treina há anos — aqui você encontra o suporte que precisa.</p>
+      <p>Nossa equipe é formada por profissionais apaixonados, prontos para montar o treino ideal para os seus objetivos e acompanhar cada etapa da sua evolução.</p>
+      <div class="pilares">
+        <div class="pilar"><div class="pilar-icon">💪</div><div class="pilar-txt"><h5>Musculação completa</h5><p>Equipamentos modernos para todos os grupos musculares.</p></div></div>
+        <div class="pilar"><div class="pilar-icon">🔥</div><div class="pilar-txt"><h5>Treino funcional</h5><p>Aulas em grupo com foco em resultado e queima de gordura.</p></div></div>
+        <div class="pilar"><div class="pilar-icon">🧘</div><div class="pilar-txt"><h5>Bem-estar & alongamento</h5><p>Espaço dedicado para mobilidade, yoga e recuperação.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESTRUTURA -->
+<section id="estrutura">
+  <span class="section-badge">Conheça o espaço</span>
+  <h2 class="section-title">Nossa estrutura</h2>
+  <p class="section-sub">Cada ambiente foi pensado para que seu treino seja mais eficiente e agradável.</p>
+  <div class="estrutura-grid">
+    <div class="estrutura-card">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&h=400&fit=crop" alt="Musculação" />
+      <div class="estrutura-card-body"><h4>Musculação</h4><p>Sala ampla com equipamentos de última geração e livre circulação.</p></div>
+    </div>
+    <div class="estrutura-card">
+      <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&h=400&fit=crop" alt="Funcional" />
+      <div class="estrutura-card-body"><h4>Funcional</h4><p>Área dedicada para treinos em grupo, circuitos e HIIT.</p></div>
+    </div>
+    <div class="estrutura-card">
+      <img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&h=400&fit=crop" alt="Cardio" />
+      <div class="estrutura-card-body"><h4>Cardio</h4><p>Esteiras e bikes modernas com TV individual.</p></div>
+    </div>
+    <div class="estrutura-card">
+      <img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=600&h=400&fit=crop" alt="Aulas" />
+      <div class="estrutura-card-body"><h4>Sala de aulas</h4><p>Aulas de yoga, alongamento e bem-estar diariamente.</p></div>
+    </div>
+    <div class="estrutura-card">
+      <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&h=400&fit=crop" alt="Vestiários" />
+      <div class="estrutura-card-body"><h4>Vestiários</h4><p>Espaçosos, limpos e com armários individuais.</p></div>
+    </div>
+    <div class="estrutura-card">
+      <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&h=400&fit=crop" alt="Recepção" />
+      <div class="estrutura-card-body"><h4>Recepção</h4><p>Atendimento caloroso e área de espera confortável.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANOS -->
+<section id="planos">
+  <span class="section-badge">Invista em você</span>
+  <h2 class="section-title">Escolha seu plano</h2>
+  <p class="section-sub">Sem taxa de matrícula. Cancele quando quiser. Comece hoje.</p>
+  <div class="planos-grid">
+    <div class="plano-card">
+      <div class="plano-nome">Mensal</div>
+      <div class="plano-preco">R$ 89<span>/mês</span></div>
+      <div class="plano-desc">Sem compromisso de longo prazo</div>
+      <ul class="plano-lista">
+        <li>Acesso livre à musculação</li>
+        <li>Avaliação física inicial</li>
+        <li>Montagem de treino</li>
+        <li>Vestiários completos</li>
+      </ul>
+      <a href="https://wa.me/5547988887777?text=Quero%20o%20plano%20mensal!" class="btn-plano btn-plano-outline" target="_blank">Quero esse plano</a>
+    </div>
+    <div class="plano-card destaque">
+      <div class="plano-badge">Mais popular</div>
+      <div class="plano-nome">Trimestral</div>
+      <div class="plano-preco">R$ 69<span>/mês</span></div>
+      <div class="plano-desc">3 meses — a escolha mais inteligente</div>
+      <ul class="plano-lista">
+        <li>Acesso livre à musculação</li>
+        <li>Aulas funcionais incluídas</li>
+        <li>Avaliação física mensal</li>
+        <li>Acompanhamento de treino</li>
+        <li>Vestiários completos</li>
+      </ul>
+      <a href="https://wa.me/5547988887777?text=Quero%20o%20plano%20trimestral!" class="btn-plano btn-plano-white" target="_blank">Quero esse plano</a>
+    </div>
+    <div class="plano-card">
+      <div class="plano-nome">Anual</div>
+      <div class="plano-preco">R$ 49<span>/mês</span></div>
+      <div class="plano-desc">12 meses — melhor custo-benefício</div>
+      <ul class="plano-lista">
+        <li>Acesso a tudo da academia</li>
+        <li>Todas as aulas inclusas</li>
+        <li>Personal trainer incluso</li>
+        <li>Avaliação física mensal</li>
+        <li>1 acompanhante liberado</li>
+      </ul>
+      <a href="https://wa.me/5547988887777?text=Quero%20o%20plano%20anual!" class="btn-plano btn-plano-outline" target="_blank">Quero esse plano</a>
+    </div>
+  </div>
+</section>
+
+<!-- HORÁRIOS -->
+<section id="horarios">
+  <span class="section-badge">Planeje seu treino</span>
+  <h2 class="section-title">Horários de funcionamento</h2>
+  <p class="section-sub">Abrimos cedo para você não perder o treino por falta de tempo.</p>
+  <div class="horarios-grid">
+    <div class="horarios-tabela">
+      <table>
+        <thead><tr><th>Dia</th><th>Horário</th></tr></thead>
+        <tbody>
+          <tr><td>Segunda a Sexta</td><td>05:30 – 22:00</td></tr>
+          <tr><td>Sábado</td><td>07:00 – 18:00</td></tr>
+          <tr><td>Domingo</td><td>08:00 – 13:00</td></tr>
+          <tr><td>Feriados</td><td>09:00 – 13:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="horarios-info">
+      <div class="info-card"><div class="info-card-icon">📍</div><div><h4>Endereço</h4><p>Av. Nereu Ramos, 1.240 — Centro<br>Itapema, SC — CEP 88.220-000</p></div></div>
+      <div class="info-card"><div class="info-card-icon">📞</div><div><h4>Telefone / WhatsApp</h4><p>(47) 98888-7777</p></div></div>
+      <div class="info-card"><div class="info-card-icon">📸</div><div><h4>Instagram</h4><p>@moveacademia.itapema</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCALIZAÇÃO -->
+<section id="localizacao">
+  <span class="section-badge">Como chegar</span>
+  <h2 class="section-title">Localização</h2>
+  <p class="section-sub">No coração de Itapema, fácil de encontrar e com estacionamento próximo.</p>
+  <div class="mapa-container">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3548.0!2d-48.6150!3d-27.0900!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjfCsDA1JzI0LjAiUyA0OMKwMzYnNTQuMCJX!5e0!3m2!1spt-BR!2sbr!4v1620000000000!5m2!1spt-BR!2sbr"
+      allowfullscreen="" loading="lazy">
+    </iframe>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="contato-inner">
+    <div class="contato-txt">
+      <span class="section-badge">Vamos começar?</span>
+      <h2 class="section-title">Matricule-se hoje mesmo</h2>
+      <p>Sem burocracia, sem enrolação. Manda uma mensagem e a gente te explica tudo em minutos.</p>
+      <div class="contato-btns">
+        <a href="https://wa.me/5547988887777?text=Olá!%20Quero%20me%20matricular%20na%20Move%20Academia." class="btn-whatsapp" target="_blank">💬 Chamar no WhatsApp</a>
+        <a href="#planos" class="btn-branco">Ver planos</a>
+      </div>
+    </div>
+    <div class="contato-features">
+      <div class="contato-feature"><div class="contato-feature-icon">⚡</div><div><h5>Resposta rápida</h5><p>Atendemos em até 10 minutos pelo WhatsApp.</p></div></div>
+      <div class="contato-feature"><div class="contato-feature-icon">🎯</div><div><h5>Sem taxa de matrícula</h5><p>Comece a treinar sem custo extra de entrada.</p></div></div>
+      <div class="contato-feature"><div class="contato-feature-icon">🔄</div><div><h5>Primeiro treino grátis</h5><p>Venha conhecer antes de decidir. Sem compromisso.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Move.</div>
+  <div class="footer-txt">© 2026 Move Academia · Itapema, SC</div>
+  <div class="footer-txt">Todos os direitos reservados</div>
+</footer>
+
+<a href="https://wa.me/5547988887777?text=Olá!%20Vi%20o%20site%20e%20quero%20mais%20informações." class="whatsapp-fixo" target="_blank" title="WhatsApp">💬</a>
+
+<script>
+  function toggleMenu() { document.getElementById('mobileMenu').classList.toggle('open'); }
+  function closeMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('mobileMenu');
+    const btn = document.querySelector('.hamburger');
+    if (!menu.contains(e.target) && !btn.contains(e.target)) menu.classList.remove('open');
+  });
+</script>
+</body>
+</html>
